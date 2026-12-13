@@ -774,6 +774,16 @@ class ResearchRecords(Base):
             self.assertEqual(digest, hashlib.sha256(archive.read(path)).hexdigest())
         self.assertIn("do not prove", archive.read("MANIFEST.sha256").decode())
 
+    def test_export_preserves_duplicate_uploads_and_generated_report(self):
+        evidence.store(self.record, "sample.txt", b"first", "raw")
+        second = evidence.store(self.record, "sample.txt", b"second", "raw")
+        attachment = evidence.store(self.record, "run.json", b"{}", "derived")
+        with zipfile.ZipFile(io.BytesIO(evidence.export_zip(self.record))) as archive:
+            self.assertEqual(archive.read("raw/sample.txt"), b"first")
+            self.assertEqual(archive.read(f"raw/{second.id}/sample.txt"), b"second")
+            self.assertEqual(archive.read(f"derived/{attachment.id}/run.json"), b"{}")
+            self.assertEqual(json.loads(archive.read("derived/run.json"))["run_id"], str(self.record.run_id))
+
     def test_csv_export_neutralizes_formulas(self):
         CheckResult.objects.create(run=self.record, check_id="c3", title="=HYPERLINK(1)", expected="e", result="PASS", source="automated check")
         self.assertIn("'=HYPERLINK(1)", evidence.checks_csv(self.record))

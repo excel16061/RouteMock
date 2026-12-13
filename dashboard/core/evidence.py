@@ -146,8 +146,11 @@ def export_zip(run: TestRun) -> bytes:
         "derived/checks.csv": checks_csv(run).encode(),
         "derived/report.html": report_html(run).encode(),
     }
-    for item in run.evidence.all():
-        files[f"{item.kind}/{item.name}"] = read(item)
+    for item in run.evidence.order_by("uploaded_at", "id"):
+        path = f"{item.kind}/{item.name}"
+        if path in files:
+            path = f"{item.kind}/{item.id}/{item.name}"
+        files[path] = read(item)
     manifest = "".join(f"{hashlib.sha256(data).hexdigest()}  {path}\n" for path, data in sorted(files.items()))
     note = (
         "# SHA-256 manifest. Hashes detect changes relative to a manifest you already trust.\n"
