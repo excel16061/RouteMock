@@ -117,6 +117,17 @@ to 1.18.0 and the Compose BOM to 2026.06.01, since later versions need compileSd
 
 Live traffic is **not configured**. See [Traffic](#traffic).
 
+## Download the debug APK
+
+Sign in to GitHub, open the [Android debug APK workflow](https://github.com/excel16061/RouteMock/actions/workflows/android-debug.yml),
+and select a successful run for the commit you want. Under **Artifacts**, download
+`RouteMock-debug-<commit>` and unzip it to get `app-debug.apk`. Downloads are available
+for 14 days. A maintainer can use **Run workflow** to build a fresh copy.
+
+Each hosted run uses a fresh debug signing key. Android requires the same key for
+an in-place update. To preserve existing routes and settings, keep building with
+the debug key that signed your installed copy.
+
 ## Build
 
 ```sh
