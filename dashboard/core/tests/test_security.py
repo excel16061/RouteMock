@@ -704,6 +704,12 @@ class Uploads(Base):
             self.assertEqual(self.upload(name, data).status_code, 400, name)
         self.assertFalse(EvidenceFile.objects.exists())
 
+    def test_long_filename_preserves_extension(self):
+        self.assertEqual(self.upload("a" * 130 + ".JSON", b"{}").status_code, 302)
+        item = EvidenceFile.objects.get()
+        self.assertEqual(item.name, "a" * 115 + ".JSON")
+        self.assertEqual(item.content_type, "application/json")
+
     def test_oversized_files_are_refused(self):
         with override_settings(EVIDENCE_MAX_BYTES=10):
             self.assertEqual(self.upload("a.txt", b"x" * 11).status_code, 400)

@@ -32,10 +32,11 @@ def check_upload(name: str, data: bytes) -> tuple[str, str]:
         raise RejectedUpload("File is too large.")
     if not data:
         raise RejectedUpload("File is empty.")
-    safe = SAFE_NAME.sub("_", Path(name).name)[:120]
-    suffix = Path(safe).suffix.lower()
+    filename = Path(SAFE_NAME.sub("_", Path(name).name))
+    suffix = filename.suffix.lower()
     if suffix not in ALLOWED:
         raise RejectedUpload("File type is not allowed.")
+    safe = filename.stem[:120 - len(suffix)] + filename.suffix
     content_type, magic = ALLOWED[suffix]
     if magic is not None and not data.startswith(magic):
         raise RejectedUpload("File content does not match its type.")
