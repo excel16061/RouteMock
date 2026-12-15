@@ -105,6 +105,11 @@ def draft_detail(request, draft_id):
 DRAFT_FIELDS = {"mode", "start", "destination", "speed_kmh"}
 
 
+def _is_json_number(value):
+    # Python bool is an int subclass, but JSON booleans and numbers are distinct.
+    return type(value) in (int, float)
+
+
 def _valid_payload(text: str):
     try:
         payload = json.loads(text)
@@ -121,12 +126,12 @@ def _valid_payload(text: str):
         if not isinstance(point, dict):
             return None
         latitude, longitude = point.get("latitude"), point.get("longitude")
-        if not isinstance(latitude, (int, float)) or not isinstance(longitude, (int, float)):
+        if not _is_json_number(latitude) or not _is_json_number(longitude):
             return None
         if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
             return None
     speed = payload.get("speed_kmh", 50)
-    if not isinstance(speed, (int, float)) or not 0 < speed <= 1200:
+    if not _is_json_number(speed) or not 0 < speed <= 1200:
         return None
     return payload
 

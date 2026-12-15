@@ -667,6 +667,20 @@ class Commands(Base):
         with self.assertRaises(ValidationError):
             self.version.save()
 
+    def test_draft_numbers_reject_json_booleans(self):
+        for point in ("start", "destination"):
+            for field in ("latitude", "longitude"):
+                for value in (True, False):
+                    with self.subTest(point=point, field=field, value=value):
+                        payload = json.loads(DRAFT)
+                        payload[point] = dict(payload["start"], **{field: value})
+                        response = self.client_a.post("/drafts/save", {"name": "n", "payload": json.dumps(payload)})
+                        self.assertEqual(response.status_code, 400)
+        for value in (True, False):
+            payload = dict(json.loads(DRAFT), speed_kmh=value)
+            response = self.client_a.post("/drafts/save", {"name": "n", "payload": json.dumps(payload)})
+            self.assertEqual(response.status_code, 400)
+
     def test_invalid_drafts_are_refused(self):
         for payload in ('{"mode":"X"}', '{"mode":"ROAD","start":{"latitude":95,"longitude":0}}', "not json", '{"mode":"STATIONARY","start":{"latitude":1,"longitude":1},"extra":1}'):
             self.assertEqual(self.client_a.post("/drafts/save", {"name": "n", "payload": payload}).status_code, 400, payload)
