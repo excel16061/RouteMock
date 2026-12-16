@@ -121,7 +121,7 @@ def _valid_payload(text: str):
         return None
     for key in ("start", "destination"):
         point = payload.get(key)
-        if point is None and key == "destination":
+        if point is None and key == "destination" and payload["mode"] == "STATIONARY":
             continue
         if not isinstance(point, dict):
             return None
