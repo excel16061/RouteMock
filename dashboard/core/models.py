@@ -1,5 +1,6 @@
 """Every owned record has an owner, and every query must go through it."""
 import hashlib
+import json
 import secrets
 import uuid
 
@@ -90,6 +91,10 @@ class RouteDraftVersion(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["draft", "number"], name="unique_draft_version")]
+
+    @property
+    def payload_json(self):
+        return json.dumps(self.payload, ensure_ascii=False)
 
     def save(self, *args, **kwargs):
         if self.pk:

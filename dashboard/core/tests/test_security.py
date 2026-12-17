@@ -689,6 +689,10 @@ class Commands(Base):
                     response = self.client_a.post("/drafts/save", {"name": "n", "payload": json.dumps(payload | extra)})
                     self.assertEqual(response.status_code, 400)
 
+    def test_draft_history_displays_copyable_json(self):
+        response = self.client_a.get(f"/drafts/{self.version.draft_id}")
+        self.assertContains(response, f"<code>{json.dumps(self.version.payload)}</code>", html=True)
+
     def test_invalid_drafts_are_refused(self):
         for payload in ('{"mode":"X"}', '{"mode":"ROAD","start":{"latitude":95,"longitude":0}}', "not json", '{"mode":"STATIONARY","start":{"latitude":1,"longitude":1},"extra":1}'):
             self.assertEqual(self.client_a.post("/drafts/save", {"name": "n", "payload": payload}).status_code, 400, payload)
