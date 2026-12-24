@@ -3,6 +3,8 @@
 <title>{% block title %}RouteMock Dashboard{% endblock %}</title>
 <style>
 body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1c1c22;background:#f6f6f9}
+.skip-link{position:absolute;top:.5rem;left:.5rem;transform:translateY(-200%);background:white;color:#24304f;padding:.4rem .8rem;z-index:1}
+.skip-link:focus{transform:none}
 header{background:#24304f;color:#fff;padding:.7rem 1.2rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
 header a{color:#fff;text-decoration:none}header strong{margin-right:1rem}
 main{max-width:1040px;margin:1.2rem auto;padding:0 1rem}
@@ -16,7 +18,8 @@ label{display:block;margin:.5rem 0}form.inline{display:inline}
 </style></head><body>
 <header><strong>RouteMock Dashboard</strong>
 {% if request.user.is_authenticated and request.user.is_verified %}
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <a href="/">Overview</a><a href="/research">Research index</a><a href="/consent">Consent</a><a href="/audit">Audit</a><a href="/pairing">Pair device</a><a href="/account">Account</a>
 <form class="inline" method="post" action="/logout">{% csrf_token %}<button>Sign out</button></form>
 {% endif %}</header>
-<main>{% block body %}{% endblock %}</main></body></html>
+<main id="main-content" tabindex="-1">{% block body %}{% endblock %}</main></body></html>
