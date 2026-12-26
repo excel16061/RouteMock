@@ -42,7 +42,7 @@ def check_upload(name: str, data: bytes) -> tuple[str, str]:
         raise RejectedUpload("File content does not match its type.")
     if magic is None:
         try:
-            text = data.decode("utf-8")
+            text = data.decode("utf-8-sig")
         except UnicodeDecodeError as error:
             raise RejectedUpload("File content does not match its type.") from error
         if suffix == ".json":
